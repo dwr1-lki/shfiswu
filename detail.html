@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>心理健康知识 - 健康管理系统</title>
+  <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    :root {
+      --primary: #4facfe;
+      --secondary: #00f2fe;
+      --mental: #20c997;
+      --relax: #76d6ff;
+      --light: #f8f9fa;
+      --dark: #2d3436;
+      --shadow: 0 8px 32px rgba(0,0,0,0.1);
+    }
+
+    body {
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4efe9 100%);
+      min-height: 100vh;
+      padding: 60px 20px 40px;
+    }
+
+    .navbar {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow);
+      z-index: 999;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: bold;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      color: white;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+
+    .back-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(79, 172, 254, 0.4);
+    }
+
+    .banner {
+      background: linear-gradient(135deg, #20c997, #76d6ff);
+      padding: 40px 30px;
+      border-radius: 20px;
+      color: white;
+      text-align: center;
+      margin-bottom: 30px;
+      box-shadow: var(--shadow);
+    }
+
+    .banner-icon {
+      font-size: 56px;
+      margin-bottom: 15px;
+    }
+
+    .content-card {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 25px;
+    }
+
+    .content-card h2 {
+      color: var(--dark);
+      margin-bottom: 20px;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .content-card h2 i {
+      color: var(--mental);
+    }
+
+    .content-card p {
+      color: #666;
+      line-height: 1.8;
+      margin-bottom: 15px;
+      text-align: justify;
+    }
+
+    .content-card ul {
+      padding-left: 25px;
+      color: #666;
+      line-height: 2;
+    }
+
+    .content-card li {
+      margin-bottom: 10px;
+    }
+
+    .tips-box {
+      background: linear-gradient(135deg, rgba(32, 201, 151, 0.1), rgba(118, 214, 255, 0.1));
+      border-left: 4px solid var(--mental);
+      padding: 20px;
+      border-radius: 0 12px 12px 0;
+      margin-top: 20px;
+    }
+
+    .tips-box h4 {
+      color: var(--mental);
+      margin-bottom: 10px;
+    }
+
+    .tips-box p {
+      color: #555;
+      margin-bottom: 0;
+    }
+
+    .step-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      margin-bottom: 15px;
+    }
+
+    .step-number {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .step-content h4 {
+      margin-bottom: 5px;
+      color: var(--dark);
+    }
+
+    .step-content p {
+      color: #666;
+      margin-bottom: 0;
+      font-size: 14px;
+    }
+
+    .resource-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+    }
+
+    .resource-item {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      transition: 0.3s;
+      cursor: pointer;
+    }
+
+    .resource-item:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+
+    .resource-item i {
+      font-size: 28px;
+      color: var(--mental);
+      margin-bottom: 10px;
+    }
+
+    .resource-item h4 {
+      color: var(--dark);
+      margin-bottom: 5px;
+    }
+
+    .resource-item p {
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 0;
+    }
+
+    @media (max-width:768px) {
+      body {
+        padding: 60px 15px 30px;
+      }
+      .logo {
+        font-size: 16px;
+      }
+      .back-btn {
+        padding: 6px 12px;
+        font-size: 13px;
+      }
+      .banner {
+        padding: 25px 15px;
+      }
+      .banner-icon {
+        font-size: 42px;
+      }
+      .banner h1 {
+        font-size: 22px;
+      }
+      .banner p {
+        font-size: 14px;
+      }
+      .content-card {
+        padding: 20px;
+      }
+      .content-card h2 {
+        font-size: 20px;
+      }
+      .content-card p {
+        font-size: 14px;
+      }
+      .step-card {
+        padding: 15px;
+        gap: 15px;
+      }
+      .step-number {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+      }
+      .step-content h4 {
+        font-size: 15px;
+      }
+      .step-content p {
+        font-size: 13px;
+      }
+      .resource-list {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+      .resource-item {
+        padding: 15px;
+      }
+      .resource-item i {
+        font-size: 24px;
+      }
+      .resource-item h4 {
+        font-size: 14px;
+      }
+      .resource-item p {
+        font-size: 12px;
+      }
+      .tips-box {
+        padding: 15px;
+      }
+    }
+
+    @media (max-width:480px) {
+      body {
+        padding: 60px 10px 30px;
+      }
+      .navbar {
+        padding: 12px 15px;
+      }
+      .logo {
+        font-size: 15px;
+      }
+      .banner h1 {
+        font-size: 20px;
+      }
+      .content-card {
+        padding: 15px;
+      }
+      .content-card h2 {
+        font-size: 18px;
+      }
+      .content-card ul {
+        padding-left: 20px;
+      }
+      .content-card li {
+        font-size: 14px;
+      }
+      .resource-list {
+        grid-template-columns: 1fr;
+      }
+      .step-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="logo">
+      <i class="fas fa-heart-pulse"></i> 健康管理
+    </div>
+    <button class="back-btn" onclick="goBack()">
+      <i class="fas fa-arrow-left"></i> 返回首页
+    </button>
+  </div>
+
+  <div id="breath-content" class="content-section" style="display:block;">
+    <div class="banner">
+      <div class="banner-icon"><i class="fas fa-leaf"></i></div>
+      <h1>深呼吸放松法</h1>
+      <p>4秒吸气 → 7秒屏息 → 8秒呼气</p>
+    </div>
+
+    <div class="content-card">
+      <h2><i class="fas fa-info-circle"></i> 什么是深呼吸放松法</h2>
+      <p>深呼吸放松法是一种简单有效的压力管理技巧，通过有节奏的呼吸模式来激活身体的放松反应。这种方法源自古老的冥想和瑜伽练习，如今被广泛应用于心理咨询、压力管理和身心康复领域。</p>
+      <p>当我们感到紧张、焦虑或压力大时，身体会进入"战斗或逃跑"模式，心跳加快、呼吸变浅。深呼吸法则通过有意识地放慢呼吸节奏，向身体发送放松信号，帮助恢复身心平衡。</p>
+    </div>
+
+    <div class="content-card">
+      <h2><i class="fas fa-list-ol"></i> 正确的练习步骤</h2>
+      <div class="step-card">
+        <div class="step-number">1</div>
+        <div class="step-content">
+          <h4>准备姿势</h4>
+          <p>找一个安静舒适的地方坐下或躺下，保持身体放松，双手自然放在膝盖上或身体两侧。</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">2</div>
+        <div class="step-content">
+          <h4>吸气阶段</h4>
+          <p>用鼻子缓慢吸气，感受腹部像气球一样鼓起，默数4秒，让空气充满肺部。</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">3</div>
+        <div class="step-content">
+          <h4>屏息阶段</h4>
+          <p>屏住呼吸，保持7秒，感受身体的平静与稳定。</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">4</div>
+        <div class="step-content">
+          <h4>呼气阶段</h4>
+          <p>用嘴巴缓慢呼气，想象所有的紧张和压力都随着气流排出体外，默数8秒。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <h2><i class="fas fa-check-circle"></i> 健康益处</h2>
+      <ul>
+        <li><strong>减轻焦虑和压力：</strong>激活副交感神经系统，降低皮质醇水平</li>
+        <li><strong>改善睡眠质量：</strong>睡前练习可帮助放松身心，更容易入睡</li>
+        <li><strong>增强专注力：</strong>将注意力集中在呼吸上，有助于冥想和正念</li>
+        <li><strong>调节情绪：</strong>帮助从负面情绪中恢复，提升情绪稳定性</li>
+        <li><strong>改善心肺功能：</strong>增加肺活量，促进氧气吸收</li>
+      </ul>
+    </div>
+
+    <div class="tips-box">
+      <h4><i class="fas fa-lightbulb"></i> 温馨提示</h4>
+      <p>建议每天练习5-10分钟，特别是在感到压力大或焦虑时。可以设置手机提醒，每天固定时间练习，养成习惯后效果更佳。</p>
+    </div>
+  </div>
+
+  <div id="music-content" class="content-section" style="display:none;">
+    <div class="banner">
+      <div class="banner-icon"><i class="fas fa-music"></i></div>
+      <h1>轻音乐冥想</h1>
+      <p>聆听舒缓音乐，放空大脑，放松身心</p>
+    </div>
+
+    <div class="content-card">
+      <h2><i class="fas fa-info-circle"></i> 音乐与心理健康</h2>
+      <p>音乐疗法是一种通过音乐来改善情绪、减轻压力和促进心理健康的治疗方式。研究表明，舒缓的音乐可以降低心率和血压，减少焦虑感，提升整体幸福感。</p>
+      <p>轻音乐冥想结合了音乐的治愈力量和冥想的专注力训练，通过沉浸在优美的旋律中，帮助我们暂时抛开杂念，进入深度放松状态。</p>
+    </div>
+
+    <div class="content-card">
+      <h2><i class="fas fa-headphones"></i> 选择适合的音乐</h2>
+      <ul>
+        <li><strong>自然声音：</strong>雨声、海浪、森林鸟鸣等自然环境音</li>
+        <li><strong>古典音乐：</strong>莫扎特、巴赫等作曲家的舒缓作品</li>
+        <li><strong>新世纪音乐：</strong>专门为放松和冥想创作的音乐</li>
+        <li><strong>白噪音：</strong>持续稳定的声音有助于屏蔽干扰</li>
+        <li><strong>乐器独奏：</strong>钢琴、古筝、长笛等独奏乐器</li>
+      </ul>
+    </div>
+
+    <div class="content-card">
+      <h2><i class="fas fa-play-circle"></i> 如何进行音乐冥想</h2>
+      <div class="step-card">
+        <div class="step-number">1</div>
+        <div class="step-content">
+          <h4>选择安静环境</h4>
+          <p>找一个不受打扰的空间，确保可以安心沉浸在音乐中。</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">2</div>
+        <div class="step-content">
+          <h4>准备工具</h4>
+          <p>准备好耳机或音响，选择高质量的音乐播放设备。</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">3</div>
+        <div class="step-content">
+          <h4>放松身体</h4>
+          <p>舒适地坐下或躺下，闭上眼睛，开始深呼吸。</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">4</div>
+        <div class="step-content">
+          <h4>专注聆听</h4>
+          <p>将注意力完全集中在音乐上，感受旋律的起伏和节奏的变化。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <h2><i class="fas fa-music"></i> 推荐资源</h2>
+      <div class="resource-list">
+        <div class="resource-item">
+          <i class="fas fa-tree"></i>
+          <h4>自然环境音</h4>
+          <p>森林、海浪、雨声</p>
+        </div>
+        <div class="resource-item">
+          <i class="fas fa-piano"></i>
+          <h4>钢琴冥想</h4>
+          <p>舒缓钢琴独奏</p>
+        </div>
+        <div class="resource-item">
+          <i class="fas fa-cloud"></i>
+          <h4>白噪音</h4>
+          <p>稳定背景音</p>
+        </div>
+        <div class="resource-item">
+          <i class="fas fa-guitar"></i>
+          <h4>吉他治愈</h4>
+          <p>轻柔吉他旋律</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="exercise-content" class="content-section" style="display:none;">
+    <div class="banner">
+      <div class="banner-icon"><i class="fas fa-walking"></i></div>
+      <h1>轻度运动放松</h1>
+      <p>散步、拉伸，释放身体压力</p>
+    </div>
+
+    <div class="content-card">
+      <h2><i class="fas fa-info-circle"></i> 运动与心理健康</h2>
+      <p>轻度运动是保持身心健康的重要方式。研究表明，适度的身体活动可以释放内啡肽，这是一种能让人感到愉悦和放松的天然物质。运动还能帮助转移注意力，缓解焦虑和抑郁情绪。</p>
+      <p>与高强度运动不同，轻度运动更注重放松和舒缓，适合在工作间隙或压力较大时进行。</p>
+    </div>
+
+    <div class="content-card">
+      <h2><i class="fas fa-heart"></i> 推荐的轻度运动</h2>
+      <ul>
+        <li><strong>散步：</strong>每天20-30分钟的散步可以有效缓解压力</li>
+        <li><strong>瑜伽：</strong>通过拉伸和呼吸练习达到身心平衡</li>
+        <li><strong>太极：</strong>缓慢的动作有助于专注力和放松</li>
+        <li><strong>游泳：</strong>水的浮力可以减轻身体压力</li>
+        <li><strong>拉伸运动：</strong>简单的拉伸动作可以缓解肌肉紧张</li>
+      </ul>
+    </div>
+
+    <div class="content-card">
+      <h2><i class="fas fa-dumbbell"></i> 办公室简易拉伸</h2>
+      <div class="step-card">
+        <div class="step-number">1</div>
+        <div class="step-content">
+          <h4>颈部拉伸</h4>
+          <p>慢慢将头倾向一侧，保持15秒，换另一侧。重复2-3次。</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">2</div>
+        <div class="step-content">
+          <h4>肩部放松</h4>
+          <p>双肩缓慢向上耸起，再慢慢放下，重复10次。</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">3</div>
+        <div class="step-content">
+          <h4>腰部扭转</h4>
+          <p>坐在椅子上，身体慢慢向一侧扭转，保持10秒，换另一侧。</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">4</div>
+        <div class="step-content">
+          <h4>手部伸展</h4>
+          <p>双手手指交叉，掌心向外推，伸展手臂和肩部。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tips-box">
+      <h4><i class="fas fa-lightbulb"></i> 运动小贴士</h4>
+      <p>运动前做热身，运动后做放松。选择自己喜欢的运动方式更容易坚持。每天只需10-15分钟就能感受到效果。</p>
+    </div>
+  </div>
+
+  <div id="reading-content" class="content-section" style="display:none;">
+    <div class="banner">
+      <div class="banner-icon"><i class="fas fa-book"></i></div>
+      <h1>静心阅读</h1>
+      <p>阅读治愈内容，平复情绪</p>
+    </div>
+
+    <div class="content-card">
+      <h2><i class="fas fa-info-circle"></i> 阅读的治愈力量</h2>
+      <p>阅读不仅能获取知识，更是一种有效的心理调节方式。沉浸在一本好书中，可以让我们暂时逃离现实的压力，进入一个全新的世界。研究表明，阅读文学作品可以增强同理心，减少孤独感。</p>
+      <p>选择适合的阅读材料，配合良好的阅读习惯，可以达到类似冥想的放松效果。</p>
+    </div>
+
+    <div class="content-card">
+      <h2><i class="fas fa-book-open"></i> 推荐阅读类型</h2>
+      <ul>
+        <li><strong>文学小说：</strong>优秀的文学作品能引发深度思考和情感共鸣</li>
+        <li><strong>心理学书籍：</strong>帮助了解自己和他人的心理状态</li>
+        <li><strong>传记回忆录：</strong>从他人经历中获得启发和力量</li>
+        <li><strong>诗歌散文：</strong>优美的文字能带来心灵的平静</li>
+        <li><strong>自助成长：</strong>实用的自我提升指南</li>
+      </ul>
+    </div>
+
+    <div class="content-card">
+      <h2><i class="fas fa-coffee"></i> 建立阅读习惯</h2>
+      <div class="step-card">
+        <div class="step-number">1</div>
+        <div class="step-content">
+          <h4>设定固定时间</h4>
+          <p>每天固定时间阅读，比如睡前30分钟，养成习惯。</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">2</div>
+        <div class="step-content">
+          <h4>创造阅读环境</h4>
+          <p>找一个舒适安静的角落，远离电子设备的干扰。</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">3</div>
+        <div class="step-content">
+          <h4>选择合适书籍</h4>
+          <p>根据心情选择阅读材料，不必强迫自己读不感兴趣的书。</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">4</div>
+        <div class="step-content">
+          <h4>做阅读笔记</h4>
+          <p>记录感悟和启发，加深理解和记忆。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <h2><i class="fas fa-star"></i> 经典推荐书单</h2>
+      <div class="resource-list">
+        <div class="resource-item">
+          <i class="fas fa-quote-left"></i>
+          <h4>心灵成长</h4>
+          <p>《当下的力量》《被讨厌的勇气》</p>
+        </div>
+        <div class="resource-item">
+          <i class="fas fa-feather"></i>
+          <h4>文学经典</h4>
+          <p>《小王子》《解忧杂货店》</p>
+        </div>
+        <div class="resource-item">
+          <i class="fas fa-brain"></i>
+          <h4>心理学</h4>
+          <p>《心理学与生活》《思考快与慢》</p>
+        </div>
+        <div class="resource-item">
+          <i class="fas fa-leaf"></i>
+          <h4>散文随笔</h4>
+          <p>《瓦尔登湖》《人间草木》</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function goBack() {
+      window.location.href = 'index.html';
+    }
+
+    function showContent(type) {
+      document.querySelectorAll('.content-section').forEach(section => {
+        section.style.display = 'none';
+      });
+      document.getElementById(type + '-content').style.display = 'block';
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const type = params.get('type') || 'breath';
+    showContent(type);
+  </script>
+</body>
+</html>

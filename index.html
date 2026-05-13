@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>健康作息 · 情绪心理管理系统</title>
+  <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.bootcdn.net/ajax/libs/chart.js/4.4.8/chart.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    :root {
+      --primary: #4facfe;
+      --secondary: #00f2fe;
+      --mental: #a8edea;
+      --sleep: #6a11cb;
+      --mood: #ff9a9e;
+      --relax: #76d6ff;
+      --light: #f8f9fa;
+      --dark: #2d3436;
+      --shadow: 0 8px 32px rgba(0,0,0,0.1);
+    }
+
+    body {
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4efe9 100%);
+      color: var(--dark);
+      min-height: 100vh;
+    }
+
+    .page {
+      display: none;
+      padding: 100px 20px 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+      animation: fadeIn 0.6s ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .navbar {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow);
+      z-index: 999;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: bold;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 18px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--dark);
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 20px;
+      transition: 0.3s;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      color: white;
+    }
+
+    .menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: var(--dark);
+      cursor: pointer;
+      padding: 5px 10px;
+    }
+
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 60px;
+      left: 0;
+      width: 100%;
+      background: white;
+      box-shadow: var(--shadow);
+      z-index: 998;
+      padding: 15px 0;
+    }
+
+    .mobile-menu a {
+      display: block;
+      padding: 15px 25px;
+      text-decoration: none;
+      color: var(--dark);
+      font-weight: 500;
+      border-bottom: 1px solid #eee;
+      transition: 0.3s;
+    }
+
+    .mobile-menu a:hover {
+      background: var(--light);
+      padding-left: 35px;
+    }
+
+    .mobile-menu a:last-child {
+      border-bottom: none;
+    }
+
+    .banner {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      padding: 40px 30px;
+      border-radius: 20px;
+      color: white;
+      text-align: center;
+      margin-bottom: 30px;
+      box-shadow: var(--shadow);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: var(--shadow);
+      transition: 0.3s;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 36px rgba(0,0,0,0.15);
+    }
+
+    .card-icon {
+      font-size: 38px;
+      margin-bottom: 15px;
+    }
+
+    .card h3 {
+      margin-bottom: 10px;
+      font-size: 20px;
+    }
+
+    .card p {
+      color: #666;
+      line-height: 1.5;
+      margin-bottom: 15px;
+    }
+
+    .btn {
+      padding: 9px 18px;
+      border-radius: 30px;
+      background: var(--light);
+      border: none;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    .form-card {
+      background: white;
+      padding: 35px;
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      font-size: 15px;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .chart-box {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 30px;
+    }
+
+    .relax-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .relax-item {
+      background: white;
+      padding: 20px;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .relax-item i {
+      font-size: 32px;
+      color: var(--relax);
+      margin-bottom: 10px;
+    }
+
+    .relax-item {
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .relax-item:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .relax-arrow {
+      margin-top: 10px;
+      color: var(--primary);
+      opacity: 0;
+      transition: 0.3s;
+    }
+
+    .relax-item:hover .relax-arrow {
+      opacity: 1;
+    }
+
+    .time-schedule {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .time-item.record-item {
+      padding: 14px;
+      background: #f8f9fa;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .record-icon {
+      font-size: 20px;
+    }
+
+    .record-text {
+      font-weight: 500;
+    }
+
+    .time {
+      font-weight: bold;
+      color: var(--primary);
+      margin-right: 12px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width:768px) {
+      .nav-links {
+        gap: 4px;
+      }
+      .nav-links a {
+        padding: 6px 8px;
+        font-size: 13px;
+      }
+      .logo {
+        font-size: 16px;
+      }
+      .banner {
+        padding: 25px 15px;
+      }
+      .banner h1 {
+        font-size: 22px;
+      }
+      .banner p {
+        font-size: 14px;
+      }
+      .card {
+        padding: 20px;
+      }
+      .card-icon {
+        font-size: 32px;
+      }
+      .card h3 {
+        font-size: 18px;
+      }
+      .card p {
+        font-size: 14px;
+      }
+      .form-card {
+        padding: 20px;
+      }
+      input, select, textarea {
+        padding: 10px 12px;
+        font-size: 14px;
+      }
+      .btn {
+        padding: 10px 20px;
+        font-size: 15px;
+      }
+      .time-schedule {
+        padding: 20px;
+      }
+      .time-item {
+        padding: 12px;
+        font-size: 14px;
+      }
+      .record-item {
+        padding: 12px;
+        font-size: 14px;
+      }
+      .relax-list {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 12px;
+      }
+      .relax-item {
+        padding: 15px 10px;
+      }
+      .relax-item i {
+        font-size: 28px;
+      }
+      .relax-item h3 {
+        font-size: 16px;
+      }
+      .relax-item p {
+        font-size: 12px;
+      }
+    }
+
+    @media (max-width:480px) {
+      .page {
+        padding: 80px 10px 30px;
+      }
+      .nav-links {
+        display: none;
+      }
+      .menu-btn {
+        display: block;
+      }
+      .navbar {
+        padding: 12px 15px;
+      }
+      .logo {
+        font-size: 15px;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+      }
+      .card {
+        padding: 18px;
+      }
+      .banner h1 {
+        font-size: 20px;
+      }
+      .relax-list {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      .form-card {
+        padding: 15px;
+      }
+      .btn {
+        padding: 12px 24px;
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- 导航栏 -->
+  <div class="navbar">
+    <div class="logo" onclick="goPage('home')">
+      <i class="fas fa-heart-pulse"></i> 健康管理
+    </div>
+    <div class="nav-links">
+      <a onclick="goPage('home')" class="active">首页</a>
+      <a onclick="goPage('mood')">情绪记录</a>
+      <a onclick="goPage('sleep')">睡眠监测</a>
+      <a onclick="goPage('mental')">心理健康</a>
+      <a onclick="goPage('data')">数据统计</a>
+    </div>
+    <button class="menu-btn" onclick="toggleMenu()">
+      <i class="fas fa-bars"></i>
+    </button>
+  </div>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a onclick="goPage('home'); toggleMenu()">首页</a>
+    <a onclick="goPage('mood'); toggleMenu()">情绪记录</a>
+    <a onclick="goPage('sleep'); toggleMenu()">睡眠监测</a>
+    <a onclick="goPage('mental'); toggleMenu()">心理健康</a>
+    <a onclick="goPage('data'); toggleMenu()">数据统计</a>
+  </div>
+
+  <!-- 首页 -->
+    <div id="home" class="page active">
+      <div class="banner">
+        <h1>健康作息 · 愉悦心灵</h1>
+        <p>规律作息 + 健康情绪 = 优质生活</p>
+      </div>
+
+      <div class="grid">
+        <div class="card" onclick="goPage('home')">
+          <div class="card-icon" style="color:#4facfe"><i class="fas fa-clock"></i></div>
+          <h3>健康作息规划</h3>
+          <p>科学安排每日作息，养成规律生活习惯。</p>
+          <button class="btn" onclick="goPage('home')">查看详情</button>
+        </div>
+
+        <div class="card" onclick="goPage('mood')">
+          <div class="card-icon" style="color:#ff9a9e"><i class="fas fa-smile"></i></div>
+          <h3>情绪心理记录</h3>
+          <p>记录每日情绪变化，保持积极心态。</p>
+          <button class="btn">立即记录</button>
+        </div>
+
+        <div class="card" onclick="goPage('sleep')">
+          <div class="card-icon" style="color:#6a11cb"><i class="fas fa-moon"></i></div>
+          <h3>睡眠质量监测</h3>
+          <p>追踪睡眠时长，改善失眠、浅睡问题。</p>
+          <button class="btn">睡眠记录</button>
+        </div>
+
+        <div class="card" onclick="goPage('mental')">
+          <div class="card-icon" style="color:#20c997"><i class="fas fa-brain"></i></div>
+          <h3>心理健康守护</h3>
+          <p>放松训练、冥想、压力缓解。</p>
+          <button class="btn">开始放松</button>
+        </div>
+      </div>
+
+      <div class="time-schedule">
+        <h2 style="margin-bottom:20px;">今日记录</h2>
+        <div id="recordDisplay">
+          <div class="record-item">
+            <span class="record-icon" style="color:#ff9a9e;"><i class="fas fa-smile"></i></span>
+            <span class="record-text">暂无情绪记录</span>
+          </div>
+          <div class="record-item">
+            <span class="record-icon" style="color:#6a11cb;"><i class="fas fa-moon"></i></span>
+            <span class="record-text">暂无睡眠记录</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="time-schedule">
+        <h2 style="margin-bottom:20px;">科学健康作息表</h2>
+        <div class="time-item"><span class="time">07:00</span> 起床 · 喝温水</div>
+        <div class="time-item"><span class="time">07:30</span> 营养早餐</div>
+        <div class="time-item"><span class="time">12:00</span> 均衡午餐</div>
+        <div class="time-item"><span class="time">13:00</span> 午休小憩</div>
+        <div class="time-item"><span class="time">18:30</span> 清淡晚餐</div>
+        <div class="time-item"><span class="time">21:00</span> 远离电子设备</div>
+        <div class="time-item"><span class="time">22:30</span> 准时入睡</div>
+      </div>
+    </div>
+
+  <!-- 情绪记录页 -->
+  <div id="mood" class="page">
+    <div class="banner" style="background:linear-gradient(135deg, #ff9a9e, #ffc3a0)">
+      <h1>情绪心理记录</h1>
+      <p>记录今天的心情，关注内心健康</p>
+    </div>
+    <div class="form-card">
+      <div class="form-group">
+        <label>今天日期</label>
+        <input type="date" id="moodDate">
+      </div>
+      <div class="form-group">
+        <label>当前情绪</label>
+        <select id="moodLevel">
+          <option>非常开心 😄</option>
+          <option>平静舒适 😌</option>
+          <option>一般普通 😐</option>
+          <option>低落焦虑 😔</option>
+          <option>压力很大 😣</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>情绪评分（1-10）</label>
+        <input type="number" min="1" max="10" id="moodScore" placeholder="输入分数">
+      </div>
+      <div class="form-group">
+        <label>心情描述</label>
+        <textarea rows="4" placeholder="简单记录今天的心情..."></textarea>
+      </div>
+      <button class="btn" style="background:#ff9a9e; color:white; width:100%;" onclick="saveMoodRecord()">保存情绪记录</button>
+    </div>
+  </div>
+
+  <!-- 睡眠监测页 -->
+  <div id="sleep" class="page">
+    <div class="banner" style="background:linear-gradient(135deg, #6a11cb, #9f7aea)">
+      <h1>睡眠质量监测</h1>
+      <p>记录睡眠，改善睡眠质量</p>
+    </div>
+    <div class="form-card">
+      <div class="form-group">
+        <label>入睡时间</label>
+        <input type="time" id="sleepStart">
+      </div>
+      <div class="form-group">
+        <label>起床时间</label>
+        <input type="time" id="sleepEnd">
+      </div>
+      <div class="form-group">
+        <label>睡眠质量</label>
+        <select>
+          <option>非常好 💤</option>
+          <option>良好 😴</option>
+          <option>一般 😪</option>
+          <option>较差 😵</option>
+          <option>失眠 🛌</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>睡眠备注</label>
+        <textarea rows="3" placeholder="是否多梦、易醒等..."></textarea>
+      </div>
+      <button class="btn" style="background:#6a11cb; color:white; width:100%;" onclick="saveSleepRecord()">保存睡眠数据</button>
+    </div>
+  </div>
+
+  <!-- 心理健康页 -->
+  <div id="mental" class="page">
+    <div class="banner" style="background:linear-gradient(135deg, #20c997, #76d6ff)">
+      <h1>心理健康守护</h1>
+      <p>放松身心，缓解压力，保持愉悦</p>
+    </div>
+    <div class="relax-list">
+        <div class="relax-item" onclick="window.location.href='detail.html?type=breath'">
+          <i class="fas fa-leaf"></i>
+          <h3>深呼吸放松</h3>
+          <p>4秒吸气 → 7秒屏息 → 8秒呼气</p>
+          <div class="relax-arrow"><i class="fas fa-arrow-right"></i></div>
+        </div>
+        <div class="relax-item" onclick="window.location.href='detail.html?type=music'">
+          <i class="fas fa-music"></i>
+          <h3>轻音乐冥想</h3>
+          <p>聆听舒缓音乐，放空大脑</p>
+          <div class="relax-arrow"><i class="fas fa-arrow-right"></i></div>
+        </div>
+        <div class="relax-item" onclick="window.location.href='detail.html?type=exercise'">
+          <i class="fas fa-walking"></i>
+          <h3>轻度运动</h3>
+          <p>散步、拉伸，释放身体压力</p>
+          <div class="relax-arrow"><i class="fas fa-arrow-right"></i></div>
+        </div>
+        <div class="relax-item" onclick="window.location.href='detail.html?type=reading'">
+          <i class="fas fa-book"></i>
+          <h3>静心阅读</h3>
+          <p>阅读治愈内容，平复情绪</p>
+          <div class="relax-arrow"><i class="fas fa-arrow-right"></i></div>
+        </div>
+      </div>
+  </div>
+
+  <!-- 数据统计页 -->
+  <div id="data" class="page">
+    <div class="banner" style="background:linear-gradient(135deg, #4facfe, #00f2fe)">
+      <h1>健康数据统计</h1>
+      <p>睡眠 & 情绪数据可视化</p>
+    </div>
+    <div class="chart-box">
+      <h3>近7天睡眠与情绪趋势</h3>
+      <canvas id="healthChart" style="margin-top:20px;"></canvas>
+    </div>
+  </div>
+
+  <script>
+    let moodRecords = [];
+    let sleepRecords = [];
+
+    function toggleMenu() {
+      const menu = document.getElementById('mobileMenu');
+      if (menu.style.display === 'block') {
+        menu.style.display = 'none';
+      } else {
+        menu.style.display = 'block';
+      }
+    }
+
+    function goPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      
+      document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+      document.querySelectorAll('.nav-links a').forEach((btn, i) => {
+        if (i === ['home','mood','sleep','mental','data'].indexOf(pageId)) btn.classList.add('active');
+      });
+      
+      if (pageId === 'home') {
+        displayRecords();
+      }
+    }
+
+    function saveMoodRecord() {
+      const date = document.getElementById('moodDate').value || new Date().toISOString().split('T')[0];
+      const level = document.getElementById('moodLevel').value;
+      const score = document.getElementById('moodScore').value;
+      const desc = document.querySelector('#mood textarea').value;
+      
+      const record = { date, level, score, desc, time: new Date().toLocaleTimeString() };
+      moodRecords.push(record);
+      
+      alert('情绪记录成功！');
+      displayRecords();
+    }
+
+    function saveSleepRecord() {
+      const start = document.getElementById('sleepStart').value;
+      const end = document.getElementById('sleepEnd').value;
+      const quality = document.querySelector('#sleep select').value;
+      const note = document.querySelector('#sleep textarea').value;
+      
+      let duration = '计算中';
+      if (start && end) {
+        const startMs = new Date(`2000-01-01T${start}`).getTime();
+        const endMs = new Date(`2000-01-01T${end}`).getTime();
+        let diff = (endMs - startMs) / (1000 * 60 * 60);
+        if (diff < 0) diff += 24;
+        duration = diff.toFixed(1) + '小时';
+      }
+      
+      const record = { start, end, quality, note, duration, date: new Date().toISOString().split('T')[0] };
+      sleepRecords.push(record);
+      
+      alert('睡眠记录成功！');
+      displayRecords();
+    }
+
+    function displayRecords() {
+      const display = document.getElementById('recordDisplay');
+      let html = '';
+      
+      if (moodRecords.length > 0) {
+        const lastMood = moodRecords[moodRecords.length - 1];
+        html += `<div class="record-item">
+          <span class="record-icon" style="color:#ff9a9e;"><i class="fas fa-smile"></i></span>
+          <span class="record-text">${lastMood.date} - ${lastMood.level} · 评分: ${lastMood.score}</span>
+        </div>`;
+      } else {
+        html += `<div class="record-item">
+          <span class="record-icon" style="color:#ff9a9e;"><i class="fas fa-smile"></i></span>
+          <span class="record-text">暂无情绪记录</span>
+        </div>`;
+      }
+      
+      if (sleepRecords.length > 0) {
+        const lastSleep = sleepRecords[sleepRecords.length - 1];
+        html += `<div class="record-item">
+          <span class="record-icon" style="color:#6a11cb;"><i class="fas fa-moon"></i></span>
+          <span class="record-text">${lastSleep.date} - ${lastSleep.duration} · ${lastSleep.quality}</span>
+        </div>`;
+      } else {
+        html += `<div class="record-item">
+          <span class="record-icon" style="color:#6a11cb;"><i class="fas fa-moon"></i></span>
+          <span class="record-text">暂无睡眠记录</span>
+        </div>`;
+      }
+      
+      display.innerHTML = html;
+    }
+
+    window.onload = function () {
+      displayRecords();
+      
+      const ctx = document.getElementById('healthChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['周一','周二','周三','周四','周五','周六','周日'],
+          datasets: [
+            {
+              label: '睡眠时长(小时)',
+              data: [7.5,7,8,7.2,6.8,9,8.5],
+              borderColor: '#6a11cb',
+              backgroundColor: 'rgba(106,17,203,0.1)',
+              tension: 0.4, fill: true
+            },
+            {
+              label: '情绪指数',
+              data: [8,7,9,8.5,7.5,9.5,9],
+              borderColor: '#ff9a9e',
+              backgroundColor: 'rgba(255,154,158,0.1)',
+              tension: 0.4, fill: true
+            }
+          ]
+        },
+        options: { responsive: true }
+      });
+    }
+  </script>
+</body>
+</html>
